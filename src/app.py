@@ -80,11 +80,19 @@ def get_revenue():
 # Add new sale
 @app.route("/sales", methods=["POST"])
 def add_sale():
-    new_sale = request.get_json()
+    new_sale = request.get_json(silent=True) or {}
+    required_fields = ("product", "amount", "date")
+    missing_fields = [field for field in required_fields if field not in new_sale]
+
+    if missing_fields:
+        return jsonify({"error": f"Missing required fields: {', '.join(missing_fields)}"}), 400
 
     product = new_sale["product"]
-    amount = new_sale["amount"]
     date = new_sale["date"]
+    try:
+        amount = float(new_sale["amount"])
+    except (TypeError, ValueError):
+        return jsonify({"error": "amount must be numeric"}), 400
 
     conn = get_db_connection()
     conn.execute(

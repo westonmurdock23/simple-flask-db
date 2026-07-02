@@ -1,10 +1,12 @@
 import sqlite3
 import logging
+from pathlib import Path
 
 logging.basicConfig(level=logging.INFO)
 
 
 def main():
+    Path("data").mkdir(exist_ok=True)
     conn = sqlite3.connect("data/database.db")
     cursor = conn.cursor()
 
