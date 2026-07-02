@@ -52,3 +52,24 @@ def test_add_sale(client):
     response = client.post('/sales', json=new_sale)
     assert response.status_code == 200
     assert 'Sale added successfully' in response.json['message']
+
+
+def test_add_sale_requires_json_fields(client):
+    response = client.post('/sales', json={'product': 'Monitor'})
+
+    assert response.status_code == 400
+    assert response.json['error'] == 'Missing required fields: amount, date'
+
+
+def test_add_sale_rejects_non_numeric_amount(client):
+    response = client.post(
+        '/sales',
+        json={
+            'product': 'Monitor',
+            'amount': 'free',
+            'date': '2026-02-22',
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.json['error'] == 'amount must be numeric'
